@@ -1,23 +1,20 @@
 <html><head></head><body><h1>Echo from Primitives</h1>
-
-
+<p>Domenico Cipriani · 16 October 2026</p>
 <p>Faust's <code>ef.echo</code> is one adder, one delay and one feedback loop. We read it in the standard library, rebuild it in Phausto from primitives, control it with the dry/wet mixer, and export it as a JUCE effect.</p>
 <h2>At a glance</h2>
-<p><strong>Split once, echo one path, sum them back.</strong> <code>mix</code> is the EchoMix knob.</p>
-<pre><code class="language-mermaid">flowchart TD
-    input([input]) -- "splitTo: &amp;lt;:" --&gt; split((" "))
-    split --&gt; dry["dry&lt;br/&gt;× (1 − mix)"]
-    split --&gt; add
-    subgraph echo ["WorkshopEcho"]
-        add(("&amp;plus;")) --&gt; tap((" "))
-        tap --&gt; delay["@ (time × SR)"]
-        delay --&gt; fb["× feedback"]
-        fb -- "~ one sample later" --&gt; add
-    end
-    tap --&gt; wet["wet&lt;br/&gt;× mix"]
-    dry --&gt; sum(("&amp;plus;"))
-    wet --&gt; sum
-    sum -- "mergeWith: :&amp;gt;" --&gt; output([output])
+<p><strong>Split once, echo one path, sum them back.</strong></p>
+<pre><code class="language-text">        +-------&gt; dry  * (1 - mix) -----------------+
+        |                                           |
+input --+ splitTo: &lt;:                               +--&gt; (+) --&gt; output
+        |                                           |    mergeWith: :&gt;
+        +--&gt; (+) -------+-----------&gt; wet  * mix ---+
+              ^         |
+              |         v
+         * feedback &lt;-- @ (time * SR)
+
+  The loop is WorkshopEcho: (+) ~ (@ * feedback).
+  ~ sends the output back into (+), one sample later.
+  mix is the EchoMix knob.
 </code></pre>
 <p>The echo is the loop in the box: <code>+</code> adds the input to its own delayed, scaled output. The mixer splits the input once and sums the dry and wet paths.</p>
 <h2>Part 1 · Faust: read the standard library</h2>
@@ -143,23 +140,21 @@ Faust's `ef.echo` is one adder, one delay and one feedback loop. We read it in t
 
 ## At a glance
 
-**Split once, echo one path, sum them back.** `mix` is the EchoMix knob.
+**Split once, echo one path, sum them back.**
 
-```mermaid
-flowchart TD
-    input([input]) -- "splitTo: &lt;:" --> split((" "))
-    split --> dry["dry<br/>× (1 − mix)"]
-    split --> add
-    subgraph echo ["WorkshopEcho"]
-        add(("&plus;")) --> tap((" "))
-        tap --> delay["@ (time × SR)"]
-        delay --> fb["× feedback"]
-        fb -- "~ one sample later" --> add
-    end
-    tap --> wet["wet<br/>× mix"]
-    dry --> sum(("&plus;"))
-    wet --> sum
-    sum -- "mergeWith: :&gt;" --> output([output])
+```text
+        +-------> dry  * (1 - mix) -----------------+
+        |                                           |
+input --+ splitTo: <:                               +--> (+) --> output
+        |                                           |    mergeWith: :>
+        +--> (+) -------+-----------> wet  * mix ---+
+              ^         |
+              |         v
+         * feedback <-- @ (time * SR)
+
+  The loop is WorkshopEcho: (+) ~ (@ * feedback).
+  ~ sends the output back into (+), one sample later.
+  mix is the EchoMix knob.
 ```
 
 The echo is the loop in the box: `+` adds the input to its own delayed, scaled output. The mixer splits the input once and sums the dry and wet paths.
