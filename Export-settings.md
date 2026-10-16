@@ -3,9 +3,8 @@
 <h2>Export folder</h2>
 <p>Each plugin becomes a JUCE project in <code>~/Documents/phausto2juce/&lt;name&gt;/</code>, where <code>&lt;name&gt;</code> is the name you pass to <code>export2JuceWithName:</code>.</p>
 <p>To export somewhere else:</p>
-```smalltalk
-DSP juceExportFolder: FileLocator home / 'Plugins'.
-```
+<pre><code class="language-smalltalk">DSP juceExportFolder: FileLocator home / 'Plugins'.
+
 "or any absolute path"
 DSP juceExportFolder: '/Volumes/Work/Plugins' asFileReference.
 </code></pre>
