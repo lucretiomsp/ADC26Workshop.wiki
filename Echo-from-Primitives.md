@@ -1,6 +1,5 @@
 # Echo from Primitives
 
-Domenico Cipriani · 16 October 2026
 
 Faust's `ef.echo` is one adder, one delay and one feedback loop. We read it in the standard library, rebuild it in Phausto from primitives, control it with the dry/wet mixer, and export it as a JUCE effect.
 
