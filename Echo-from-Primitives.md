@@ -1,5 +1,6 @@
 <html><head></head><body><h1>Echo from Primitives</h1>
-<p>Domenico Cipriani · 16 October 2026</p>
+
+
 <p>Faust's <code>ef.echo</code> is one adder, one delay and one feedback loop. We read it in the standard library, rebuild it in Phausto from primitives, control it with the dry/wet mixer, and export it as a JUCE effect.</p>
 <h2>At a glance</h2>
 <p><strong>Split once, echo one path, sum them back.</strong> <code>mix</code> is the EchoMix knob.</p>
